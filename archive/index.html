@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive"><title>Family archive · Private edition</title>
+<style>body{color:#fcf6e9;background:#113932;margin:0;font-family:system-ui}main{max-width:29em;margin:23vh auto;padding:28px}h1{font:normal 2.65em Georgia;margin:.5em 0}p{line-height:1.6;color:#f6eee0}small{font-weight:bold;letter-spacing:.2em;color:#f2c389}</style></head>
+<body><main><small>THE FAMILY ARCHIVE</small><h1 id="title">Private edition</h1><progress id="meter" style="width:100%;accent-color:#f3c084" hidden></progress><p id="hint">Open the complete link you received, including the part after the # sign. This copy is encrypted.</p><noscript>Please enable JavaScript to open the reader.</noscript></main>
+<script>
+window.addEventListener("load",async function(){
+ const hash=location.hash.slice(1).split('!')[0];if(!hash)return;
+ const decode=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
+ const hint=document.getElementById('hint'),meter=document.getElementById('meter');
+ try{
+ const k=await crypto.subtle.importKey('raw',decode(hash),{name:'AES-GCM'},false,['decrypt']);
+ const parts=["4032742b4cd7b619f4.bin", "c8bbb26a16a7ca60c4.bin", "5ee489252da485900d.bin", "3559ae91d8717d494a.bin", "c6d6cc63044c927bc8.bin", "01d876e76dbf9a2d2a.bin", "d8703dd62c13ce0779.bin", "4b75b028cd5d6caacd.bin", "1d4aba029c644281e9.bin", "1faa21623e153934c7.bin", "c990857bba0183dfdd.bin"];
+ meter.max=parts.length+1;meter.value=0;meter.hidden=false;
+ hint.textContent='Opening the tree, family photos and records…';
+ const blobs=await Promise.all(parts.map(async name=>{
+ const r=await fetch(name,{credentials:'omit',referrerPolicy:'no-referrer'});
+ if(!r.ok)throw Error();
+ const b=await r.arrayBuffer();meter.value+=1;return b;
+ }));
+ hint.textContent='Unlocking your archive…';
+ const enc=await (new Blob(blobs)).arrayBuffer();
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode('mn8JQp0sHiiLBWjE')},k,enc);
+ const html=new TextDecoder().decode(plain);
+ window.archiveCopy=URL.createObjectURL(new Blob([plain],{type:'text/html'}));meter.value=meter.max;
+ document.open();document.write(html);document.close();
+ }catch(e){meter.hidden=true;hint.textContent='Please reopen the complete private link, including everything after the # sign. If it still won’t open, check your internet connection and try again in Safari or Chrome.'}
+},{once:true});
+</script></body></html>
